@@ -8,4 +8,5 @@ def test_clarify():
     assert not q.missing() and q.city == "杭州" and q.target == "C++ 后端"
     assert q.excludes == ["外包"] and q.preferences == ["互联网"]
     assert analyze("上海 Python 实习",q).skills == ["Linux"]
+    assert analyze("城市：舟山",q).city == "舟山"
     assert analyze("掌握Java").missing() == ["target","kind"]

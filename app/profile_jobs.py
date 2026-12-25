@@ -25,6 +25,9 @@ def analyze(text, previous=None):
         clause = clause.strip()
         if not clause:
             continue
+        if clause.startswith(("城市：","城市:")):
+            fields["city"] = clause[3:].strip()
+            continue
         if re.match(r"不考虑|排除|不要",clause):
             fields["excludes"].append(clause[3:] if clause.startswith("不考虑") else clause[2:])
             continue

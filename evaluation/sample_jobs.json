@@ -1,0 +1,38 @@
+[
+  {
+    "job_id": "cpp",
+    "title": "C++ 后端",
+    "company": "模拟企业 cpp",
+    "city": "杭州",
+    "kind": "实习",
+    "daily": 220,
+    "skills": [
+      "C++"
+    ],
+    "source": "https://example.org/cpp"
+  },
+  {
+    "job_id": "java",
+    "title": "Java 开发",
+    "company": "模拟企业 java",
+    "city": "北京",
+    "kind": "全职",
+    "daily": null,
+    "skills": [
+      "Java"
+    ],
+    "source": "https://example.org/java"
+  },
+  {
+    "job_id": "py",
+    "title": "Python 开发",
+    "company": "模拟企业 py",
+    "city": "杭州",
+    "kind": "实习",
+    "daily": 180,
+    "skills": [
+      "Python"
+    ],
+    "source": "https://example.org/py"
+  }
+]

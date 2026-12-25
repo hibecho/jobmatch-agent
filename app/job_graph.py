@@ -21,7 +21,10 @@ def workflow(search, mode="hybrid", max_rounds=3):
         p = Profile(**state["profile"])
         q = state["plan"][-1]
         jobs = retrieve(search,p,q,mode)
-        return {**state,"query":q,"round":state["round"]+1,
+        unknown = search.catalog.db.execute(
+            "SELECT COUNT(*) FROM jobs WHERE kind='' AND (deadline IS NULL OR deadline>=date('now','localtime'))"
+        ).fetchone()[0]
+        return {**state,"unverified_type":unknown,"query":q,"round":state["round"]+1,
                 "pool":[j.model_dump(mode="json") for j in jobs],"status":"evaluate"}
 
     def review(state):
