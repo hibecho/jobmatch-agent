@@ -1,0 +1,82 @@
+[
+  {
+    "id": 1,
+    "query": "杭州 C++ 后端实习",
+    "expected": "cpp",
+    "action": "approve",
+    "feedback": "",
+    "writes": 1
+  },
+  {
+    "id": 2,
+    "query": "北京 Java 开发全职",
+    "expected": "java",
+    "action": "approve",
+    "feedback": "",
+    "writes": 1
+  },
+  {
+    "id": 3,
+    "query": "杭州 Python 开发实习",
+    "expected": "py",
+    "action": "approve",
+    "feedback": "",
+    "writes": 1
+  },
+  {
+    "id": 4,
+    "query": "杭州 C++ 后端实习 日薪至少200元",
+    "expected": "cpp",
+    "action": "approve",
+    "feedback": "",
+    "writes": 1
+  },
+  {
+    "id": 5,
+    "query": "北京 Java 开发全职",
+    "expected": "java",
+    "action": "cancel",
+    "feedback": "",
+    "writes": 0
+  },
+  {
+    "id": 6,
+    "query": "杭州 C++ 后端",
+    "expected": "cpp",
+    "action": "clarify",
+    "feedback": "实习",
+    "writes": 1
+  },
+  {
+    "id": 7,
+    "query": "杭州 C++ 后端实习",
+    "expected": "py",
+    "action": "change",
+    "feedback": "杭州 Python 开发实习",
+    "writes": 1
+  },
+  {
+    "id": 8,
+    "query": "杭州 服务端实习",
+    "expected": "cpp",
+    "action": "retry",
+    "feedback": "",
+    "writes": 1
+  },
+  {
+    "id": 9,
+    "query": "深圳 Java 开发全职",
+    "expected": "",
+    "action": "empty",
+    "feedback": "",
+    "writes": 0
+  },
+  {
+    "id": 10,
+    "query": "杭州 C++ 后端实习 日薪至少500元",
+    "expected": "",
+    "action": "empty",
+    "feedback": "",
+    "writes": 0
+  }
+]
