@@ -1,0 +1,77 @@
+{
+  "database": "storage/jobs.db",
+  "sync_vectors": true,
+  "sources": [
+    {
+      "name": "eclipse",
+      "type": "greenhouse",
+      "board": "eclipsetrading",
+      "company": "Eclipse Trading",
+      "enabled": true,
+      "complete_snapshot": true
+    },
+    {
+      "name": "university",
+      "type": "export",
+      "path": "data/doc/collected.json",
+      "enabled": true,
+      "optional": true,
+      "legacy": true
+    },
+    {
+      "name": "boss",
+      "type": "export",
+      "path": "storage/imports/boss.json",
+      "enabled": false
+    },
+    {
+      "name": "nowcoder",
+      "type": "export",
+      "path": "storage/imports/nowcoder.json",
+      "enabled": false
+    },
+    {
+      "name": "shixiseng",
+      "type": "export",
+      "path": "storage/imports/shixiseng.json",
+      "enabled": false
+    },
+    {
+      "name": "zhaopin",
+      "type": "export",
+      "path": "storage/imports/zhaopin.json",
+      "enabled": false
+    },
+    {
+      "name": "51job",
+      "type": "export",
+      "path": "storage/imports/51job.json",
+      "enabled": false
+    },
+    {
+      "name": "liepin",
+      "type": "export",
+      "path": "storage/imports/liepin.json",
+      "enabled": false
+    },
+    {
+      "name": "zju",
+      "type": "zju",
+      "url": "",
+      "allowed_hosts": [
+        "www.career.zju.edu.cn"
+      ],
+      "link_pattern": "/ckZpgwXq\\.zf",
+      "max_pages": 10,
+      "enabled": false
+    },
+    {
+      "name": "company",
+      "type": "jsonld",
+      "url": "",
+      "allowed_hosts": [],
+      "max_pages": 10,
+      "enabled": false
+    }
+  ]
+}
