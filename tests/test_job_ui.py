@@ -9,7 +9,7 @@ from app.jobs import Catalog, Job
 def test_ui(tmp_path,monkeypatch):
     path = tmp_path/"ui.db"
     db = Catalog(path)
-    db.replace([Job(job_id="a",title="Java开发",kind="全职",source="https://example.org",company="A")])
+    db.replace([Job(job_id="a",title="Java开发",kind="全职",kind_source="summary",skills=["Java"],field_lines={"Java":3},source="https://example.org",company="A")])
     db.db.close()
     client = TestClient(create_api(path,"keyword"))
     def request(method,url,**kw):
@@ -20,6 +20,8 @@ def test_ui(tmp_path,monkeypatch):
     page.text_area[0].input("Java 全职")
     next(b for b in page.button if b.label=="查找岗位").click().run()
     assert not page.exception
+    assert any("类型依据：公告摘要" in c.value for c in page.caption)
+    assert any("Java 第 3 行" in c.value for c in page.caption)
     page.checkbox[0].check()
     page.checkbox[1].check().run()
     next(b for b in page.button if b.label=="批准保存").click().run()
