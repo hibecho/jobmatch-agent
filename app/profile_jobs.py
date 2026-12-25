@@ -12,6 +12,7 @@ class Profile(BaseModel):
     city: str = ""
     daily: int | None = Field(None,ge=0)
     skills: list[str] = []
+    projects: list[str] = []
     preferences: list[str] = []
     excludes: list[str] = []
 
@@ -27,6 +28,9 @@ def analyze(text, previous=None):
             continue
         if clause.startswith(("城市：","城市:")):
             fields["city"] = clause[3:].strip()
+            continue
+        if re.match(r"项目[：:]|项目经历[：:]",clause):
+            fields["projects"] = sorted(set(fields["projects"] + re.findall(TECH,clause,re.I)))
             continue
         if re.match(r"不考虑|排除|不要",clause):
             fields["excludes"].append(clause[3:] if clause.startswith("不考虑") else clause[2:])
