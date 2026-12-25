@@ -47,13 +47,14 @@ with st.sidebar:
 with st.form("new"):
     text = st.text_area("技能和求职条件",placeholder="熟悉 Linux，杭州 C++ 后端实习，日薪至少200元")
     city = st.text_input("限定城市（可选，以此栏为准）")
+    allow_model = st.checkbox("允许本任务将简历文本、求职需求及匹配摘要发给 DeepSeek（可能计费，请先自行脱敏）")
     file = st.file_uploader("可选简历",type=["pdf","docx","txt"])
     if st.form_submit_button("查找岗位",type="primary"):
         try:
             value = read_resume(text,file.name,file.getvalue()) if file else read_resume(text)
             if city.strip():
                 value += "\n城市："+city.strip()
-            state.current = api("POST","/recommendations",{"text":value})
+            state.current = api("POST","/recommendations",{"text":value,"allow_model":allow_model})
         except ValueError as exc:
             st.error(str(exc))
 if "current" not in state:
@@ -61,7 +62,21 @@ if "current" not in state:
 obj = state.current
 task = obj["id"]
 st.code(task)
+if obj.get("model_warning"):
+    st.warning(obj["model_warning"])
+if obj.get("calls"):
+    calls = obj["calls"]
+    if any(c["result"]!="ok" for c in calls):
+        st.warning("部分模型调用失败或结果不合法，相关步骤使用本地规则。")
+    with st.expander(f"模型调用记录 · {len(calls)} 次"):
+        st.table(calls)
 status = obj["status"]
+if st.button("查看执行轨迹"):
+    history = api("GET","/recommendations/"+task+"/history")
+    st.caption(f"检索 {history['tool_reads']} 次 · 保存 {history['saves']} 次 · 已知 Token {history['tokens']} · 缺少用量 {history['missing_usage']} 次")
+    st.table(history["nodes"])
+    if history["audit"]:
+        st.table(history["audit"])
 if "profile" in obj:
     p = obj["profile"]
     st.caption(f"检索轮次 {obj['round']} · {p['target']} · {p['city'] or '不限城市'} · {p['kind']} · 日薪下限 {p['daily'] or '不限'}")
@@ -81,6 +96,8 @@ for row in obj.get("rows",[]):
         st.write(j["company"],j["city"],j["kind"] or "类型待核实")
         st.write(f"匹配评分 {row['score']}/100 · 日薪 {j['daily'] or '待确认'}")
         st.write(row["advice"])
+        if row.get("suggestion"):
+            st.text("模型建议："+row["suggestion"])
         st.caption("匹配依据："+"、".join(row["evidence"]))
         source = {"title":"岗位标题", "summary":"公告摘要", "provided":"导入字段"}.get(
             j.get("kind_source"), "待核验")
