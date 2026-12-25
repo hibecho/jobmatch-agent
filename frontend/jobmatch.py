@@ -82,6 +82,13 @@ for row in obj.get("rows",[]):
         st.write(f"匹配评分 {row['score']}/100 · 日薪 {j['daily'] or '待确认'}")
         st.write(row["advice"])
         st.caption("匹配依据："+"、".join(row["evidence"]))
+        source = {"title":"岗位标题", "summary":"公告摘要", "provided":"导入字段"}.get(
+            j.get("kind_source"), "待核验")
+        st.caption(f"类型依据：{source} · 公告正文第 {j['line']} 行")
+        if j.get("field_lines"):
+            refs = [f"{'日薪' if key == 'daily' else key} 第 {line} 行"
+                    for key, line in j["field_lines"].items()]
+            st.caption("字段依据："+"、".join(refs))
         st.link_button("核对招聘原文",j["source"])
         if status=="approval" and st.checkbox("加入清单",key=task+str(obj["version"])+j["job_id"]):
             selected.append(j["job_id"])
