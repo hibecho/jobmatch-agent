@@ -8,13 +8,8 @@
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-New-Item -ItemType Directory -Force storage
-python -m app.jobs evaluation/sample_jobs.json storage/demo.db
-$env:JOBMATCH_DB="storage/demo.db"
-$env:JOBMATCH_MODE="keyword"
-python -m uvicorn app.job_api:local --factory --host 127.0.0.1 --port 8011
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m scripts.run_jobmatch
 ```
 
 另开终端，在同一目录执行以下命令。
@@ -43,9 +38,9 @@ python -m pytest -q
 
 ## 模型与审计
 
-默认不开启模型。完成虚拟环境安装后，可在项目根运行 `powershell -ExecutionPolicy RemoteSigned -File scripts/start_jobmatch.ps1` 启动本机 API，然后按上面的说明另开终端启动 Streamlit。默认仅在 storage/demo.db 不存在时导入演示岗位。使用 -Hybrid 需要 BGE 缓存，使用 -Database storage/jobs.db 可选择已存在的真实岗位库。
+默认不开启模型。完成虚拟环境安装后，可在项目根运行 `python -m scripts.run_jobmatch` 启动本机 API，然后按上面的说明另开终端启动 Streamlit。默认仅在 storage/demo.db 不存在时导入演示岗位。使用 --hybrid 需要 BGE 缓存，使用 --database storage/jobs.db 可选择已存在的真实岗位库。
 
-可选模型需要进程环境中的 DEEPSEEK_MODEL 及 DEEPSEEK_API_KEY。推荐服务不自动读取 .env。仅在允许外部处理时传入 -UseModel 并勾选任务授权。只向官方 API 发送请求，可能计费。先自行去除身份、联系方式、密钥和私有信息，程序的正则遮盖无法保证完全脱敏。模型出错会显示回退记录。审批和硬条件不由模型决定。
+可选模型需要进程环境中的 DEEPSEEK_MODEL 及 DEEPSEEK_API_KEY。推荐服务不自动读取 .env。仅在允许外部处理时传入 --model 并勾选任务授权。只向官方 API 发送请求，可能计费。先自行去除身份、联系方式、密钥和私有信息，程序的正则遮盖无法保证完全脱敏。模型出错会显示回退记录。审批和硬条件不由模型决定。
 
 先准备单份允许外发的公开公告 JSON，字段为 company、source_url、body，可选 work_location 和 job_summary_fields。使用 `python -m app.job_extract ad.json review.json --allow-public-ad` 输出新文件，逐条核验后再导入。不要将简历放入此工具。输出文件存在时拒绝覆盖。
 
