@@ -11,10 +11,12 @@ from pydantic import BaseModel, Field
 from app.job_graph import workflow
 from app.job_search import Search
 from app.job_tasks import Tasks
+from app.job_model import DeepSeek, ModelError
 from app.jobs import Catalog
 
 
 class Request(BaseModel):
+    allow_model: bool = False
     text: str = Field(min_length=1,max_length=30000)
 
 
@@ -26,7 +28,7 @@ class Choice(BaseModel):
     export: bool = False
 
 
-def create_api(path="storage/jobmatch.db",mode="hybrid"):
+def create_api(path="storage/jobmatch.db",mode="hybrid",model_factory=None):
     api = FastAPI(title="JobMatch")
     if str(path) != ":memory:":
         Path(path).parent.mkdir(parents=True,exist_ok=True)
@@ -39,12 +41,22 @@ def create_api(path="storage/jobmatch.db",mode="hybrid"):
                                    embedding_revision="7999e1d3359715c523056ef9478215996d62a620"))
         client = chromadb.EphemeralClient()
 
+    from app.core.errors import AppError
+
+    @api.exception_handler(AppError)
+    async def service_error(request,exc):
+        return JSONResponse(status_code=exc.status_code,content={"detail":exc.code})
+
     def call(key,fn):
         if len(key) < 32:
             raise HTTPException(401,"缺少本地会话凭据")
         owner = hashlib.sha256(key.encode()).hexdigest()
         catalog = Catalog(path)
-        tasks = Tasks(path,workflow(Search(catalog,encoder,client),mode))
+        try:
+            model = model_factory() if model_factory else None
+        except ModelError:
+            model = None
+        tasks = Tasks(path,workflow(Search(catalog,encoder,client),mode,model=model))
         try:
             return fn(tasks,owner)
         except LookupError:
@@ -57,7 +69,7 @@ def create_api(path="storage/jobmatch.db",mode="hybrid"):
 
     @api.post("/recommendations")
     def start(body:Request,x_session:str=Header()):
-        return call(x_session,lambda t,o:t.create(o,body.text))
+        return call(x_session,lambda t,o:t.create(o,body.text,body.allow_model))
 
     @api.get("/recommendations/{task}")
     def get(task:str,x_session:str=Header()):
@@ -66,6 +78,10 @@ def create_api(path="storage/jobmatch.db",mode="hybrid"):
     @api.post("/recommendations/{task}/resume")
     def resume(task:str,body:Choice,x_session:str=Header()):
         return call(x_session,lambda t,o:t.decide(o,task,**body.model_dump()))
+
+    @api.get("/recommendations/{task}/history")
+    def history(task:str,x_session:str=Header()):
+        return call(x_session,lambda t,o:t.history(o,task))
 
     @api.post("/recommendations/{task}/recover")
     def recover(task:str,x_session:str=Header()):
@@ -88,4 +104,5 @@ def create_api(path="storage/jobmatch.db",mode="hybrid"):
 
 def local():
     return create_api(os.getenv("JOBMATCH_DB","storage/jobmatch.db"),
-                      os.getenv("JOBMATCH_MODE","hybrid"))
+                      os.getenv("JOBMATCH_MODE","hybrid"),
+                      DeepSeek.configured if os.getenv("JOBMATCH_LLM")=="1" else None)
