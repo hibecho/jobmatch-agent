@@ -129,6 +129,20 @@ class Tasks:
         state["calls"] = current.get("calls",[])
         # 任务的终态即不可变清单，主键限制每个任务只有一份。
         with self.db:
+            if action=="approve" and self.db.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='jobs'").fetchone():
+                from app.jobs import Job
+                from datetime import date
+                self.db.execute("BEGIN IMMEDIATE")
+                for row in state["rows"]:
+                    expected = Job.model_validate(row["job"])
+                    found = self.db.execute("""SELECT payload FROM jobs j
+                        LEFT JOIN job_meta m ON m.id=j.id WHERE j.id=?
+                        AND COALESCE(m.status,'ACTIVE')='ACTIVE'
+                        AND (j.deadline IS NULL OR j.deadline>=?)""",
+                        (expected.job_id,date.today().isoformat())).fetchone()
+                    if not found or Job.model_validate_json(found[0]) != expected:
+                        raise ValueError("岗位已变更或下架，请更新条件后重新检索")
             self.checkpoint(owner,task,version,state,action)
         return self.get(owner,task)
 
