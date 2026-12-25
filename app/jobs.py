@@ -24,6 +24,7 @@ class Job(BaseModel):
     deadline: date | None = None
     skills: list[str] = []
     bonus: list[str] = []
+    project_requirements: list[str] = []
     field_lines: dict[str, int] = {}
     description: str = ""
     published: str = ""
