@@ -22,7 +22,7 @@ def test_ui(tmp_path,monkeypatch):
     assert not page.exception
     assert any("类型依据：公告摘要" in c.value for c in page.caption)
     assert any("Java 第 3 行" in c.value for c in page.caption)
-    page.checkbox[0].check()
-    page.checkbox[1].check().run()
+    next(c for c in page.checkbox if c.label=="加入清单").check()
+    next(c for c in page.checkbox if "下载 Markdown" in c.label).check().run()
     next(b for b in page.button if b.label=="批准保存").click().run()
     assert not page.exception and page.success[0].value == "求职清单已保存"
