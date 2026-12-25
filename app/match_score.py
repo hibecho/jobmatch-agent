@@ -9,13 +9,15 @@ def score(job, profile, query):
     pending = []
     evidence = []
     for key, weight, requirements in (
-        ("skills",40,job.skills), ("bonus",10,job.bonus),
+        ("skills",40,job.skills), ("project",25,job.project_requirements), ("bonus",10,job.bonus),
         ("direction",20,wanted), ("preference",5,profile.preferences)):
         if not requirements:
             continue
         matched = []
         for term in requirements:
-            if key == "direction":
+            if key == "project":
+                ok = term.casefold() in {s.casefold() for s in profile.projects}
+            elif key == "direction":
                 ok = term in title
             elif key == "preference":
                 ok = term.casefold() in (job.company+job.text()).casefold()
@@ -31,7 +33,7 @@ def score(job, profile, query):
     total = sum(v["weight"] for v in dimensions.values())
     value = sum(v["points"]*v["weight"] for v in dimensions.values())
     return dict(job=job.model_dump(mode="json"),score=round(value/total,2) if total else None,
-                details=dimensions,evidence=evidence,pending=pending,rule="v1",
+                details=dimensions,evidence=evidence,pending=pending,rule="v2",
                 advice="建议核实："+"、".join(pending) if pending else "请核实招聘有效期与岗位原文")
 
 
