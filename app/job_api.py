@@ -35,10 +35,8 @@ def create_api(path="storage/jobmatch.db",mode="hybrid",model_factory=None):
     encoder = client = None
     if mode != "keyword":
         import chromadb
-        from types import SimpleNamespace
-        from app.embedding import EmbeddingBackend
-        encoder = EmbeddingBackend(SimpleNamespace(embedding_model_name="BAAI/bge-small-zh-v1.5",
-                                   embedding_revision="7999e1d3359715c523056ef9478215996d62a620"))
+        from app.job_encoder import make_encoder
+        encoder = make_encoder()
         client = chromadb.EphemeralClient()
 
     from app.core.errors import AppError
