@@ -35,4 +35,14 @@ def retrieve(search, profile, query, mode="hybrid", limit=30):
         raise ValueError("未知检索模式")
     words = bm25(pool,query)[:limit] if mode != "vector" else []
     vectors = search.semantic(pool,query,limit) if mode != "keyword" else []
-    return [by_id[i] for i in fuse(words,vectors)[:limit]]
+    from app.job_update import group_key
+    seen = {}
+    picked = []
+    for key in fuse(words,vectors):
+        job = by_id[key]
+        signature = group_key(job)
+        if job.description.strip() and signature in seen and seen[signature]!=job.source.host:
+            continue
+        seen[signature] = job.source.host
+        picked.append(job)
+    return picked[:limit]
