@@ -142,16 +142,29 @@ def split_ad(ad):
 
 class Catalog:
     def __init__(self, path):
-        self.db = sqlite3.connect(path)
+        self.db = sqlite3.connect(path,timeout=15)
         self.db.execute("""CREATE TABLE IF NOT EXISTS jobs(
             id TEXT PRIMARY KEY, city TEXT, kind TEXT, daily INTEGER,
             deadline TEXT, payload TEXT NOT NULL)""")
+
+        self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS job_meta(
+                id TEXT PRIMARY KEY,source TEXT,source_job_id TEXT,status TEXT,
+                last_checked TEXT,last_seen TEXT,updated_at TEXT,content_hash TEXT,group_key TEXT,
+                UNIQUE(source,source_job_id));
+            CREATE TABLE IF NOT EXISTS job_absent(id TEXT PRIMARY KEY,misses INTEGER);
+            CREATE TABLE IF NOT EXISTS crawl_runs(
+                id INTEGER PRIMARY KEY,source TEXT,started_at TEXT,finished_at TEXT,
+                outcome TEXT,added INTEGER,changed INTEGER,unchanged INTEGER,closed INTEGER,error TEXT);
+        """)
 
     def replace(self, jobs):
         rows = {j.job_id: j for j in jobs}
         if not rows:
             raise ValueError("空快照，保留原岗位")
         with self.db:
+            self.db.execute("DELETE FROM job_absent")
+            self.db.execute("DELETE FROM job_meta")
             self.db.execute("DELETE FROM jobs")
             self.db.executemany("INSERT INTO jobs VALUES(?,?,?,?,?,?)", [
                 (j.job_id,j.city,j.kind,j.daily,j.deadline.isoformat() if j.deadline else None,
@@ -159,10 +172,10 @@ class Catalog:
         return len(rows)
 
     def eligible(self, city="", kind="", daily=None, today=None):
-        rows = self.db.execute("""SELECT payload FROM jobs
-            WHERE (deadline IS NULL OR deadline >= ?)
+        rows = self.db.execute("""SELECT j.payload FROM jobs j LEFT JOIN job_meta m ON m.id=j.id
+            WHERE COALESCE(m.status,'ACTIVE')='ACTIVE' AND (deadline IS NULL OR deadline >= ?)
             AND (?='' OR instr(city,?)>0) AND (?='' OR kind=?)
-            AND (? IS NULL OR daily>=?) ORDER BY id""",
+            AND (? IS NULL OR daily>=?) ORDER BY j.id""",
             [(today or date.today()).isoformat(),city,city,kind,kind,daily,daily])
         return [Job.model_validate_json(row[0]) for row in rows]
 
